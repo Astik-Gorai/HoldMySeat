@@ -2,6 +2,7 @@ import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { SeatsService } from './seats.service';
 import { SeatInitDto } from './models/seats.init.dto';
 import { SeatsStatusUpdateDto } from './models/seats-status-update.dto';
+import {MessagePattern} from '@nestjs/microservices';
 
 @Controller()
 export class SeatsController {
@@ -20,8 +21,22 @@ export class SeatsController {
     return await this.seatsService.getShowHeatMap(showId);
   }
 
-  @Post('hold-seats')
-  async holdSeats(@Body() seatHoldPayload : SeatsStatusUpdateDto){
-    return await this.seatsService.editStatusSeat(seatHoldPayload)
+  @MessagePattern('hold.seats')
+  async holdSeatStatus(@Body() seatHoldPayload : SeatsStatusUpdateDto){
+    console.log("Inide the hold SeatStatus: ", seatHoldPayload)
+    return await this.seatsService.holdSeatStatus(seatHoldPayload)
   }
+
+  @MessagePattern('cancel.seats')
+  async cancelSeatStatus(@Body() seatCancelPayload: SeatsStatusUpdateDto){
+    const userId = '11111111-1111-1111-1111-111111111111';
+    return await this.seatsService.cancelSeatStatus(userId,seatCancelPayload)
+  }
+
+  // @MessagePattern('hold.seats')
+  // async holdSeats(@Body() seatHoldPayload : SeatsStatusUpdateDto){
+  //   return await this.seatsService.editStatusSeat(seatHoldPayload)
+  // }
+
+  
 }

@@ -1,0 +1,341 @@
+{
+  "version": "4.0.0",
+  "darkMode": true,
+  "gridEnabling": false,
+  "currentViewName": null,
+  "defaultView": {
+    "detailLevel": "All",
+    "relationshipMode": "All",
+    "tablePositions": [
+      {
+        "name": "users",
+        "schemaName": "public",
+        "x": -575.3022069610264,
+        "y": -84.69328156920785
+      },
+      {
+        "name": "user_sessions",
+        "schemaName": "public",
+        "x": -259.4933837434623,
+        "y": -84.69328156920785
+      },
+      {
+        "name": "events",
+        "schemaName": "public",
+        "x": -611.4225045167581,
+        "y": 214.31748346385967
+      },
+      {
+        "name": "venues",
+        "schemaName": "public",
+        "x": -66.38354354980419,
+        "y": 614.0065332234471
+      },
+      {
+        "name": "shows",
+        "schemaName": "public",
+        "x": -246.21005513597095,
+        "y": 270.2975473155057
+      },
+      {
+        "name": "seats",
+        "schemaName": "public",
+        "x": 231.31879004557356,
+        "y": 631.5942363085348
+      },
+      {
+        "name": "bookings",
+        "schemaName": "public",
+        "x": 2163.99462890625,
+        "y": 52
+      },
+      {
+        "name": "booking_requests",
+        "schemaName": "public",
+        "x": 1049.1435546875,
+        "y": 53
+      },
+      {
+        "name": "seat_holds",
+        "schemaName": "public",
+        "x": 833.6910923280908,
+        "y": 568.1843344092023
+      },
+      {
+        "name": "booking_items",
+        "schemaName": "public",
+        "x": 2639.25927734375,
+        "y": 12
+      },
+      {
+        "name": "transactions",
+        "schemaName": "public",
+        "x": 1555.63525390625,
+        "y": 53
+      }
+    ],
+    "tableGroupCollapseStates": [],
+    "stickyNoteLayouts": [],
+    "referencePaths": [
+      {
+        "firstFieldNames": [
+          "user_id"
+        ],
+        "firstTableName": "users",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "user_id"
+        ],
+        "secondTableName": "user_sessions",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "event_id"
+        ],
+        "firstTableName": "events",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "event_id"
+        ],
+        "secondTableName": "shows",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "venue_id"
+        ],
+        "firstTableName": "venues",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "venue_id"
+        ],
+        "secondTableName": "shows",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "venue_id"
+        ],
+        "firstTableName": "venues",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "venue_id"
+        ],
+        "secondTableName": "seats",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "user_id"
+        ],
+        "firstTableName": "users",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "user_id"
+        ],
+        "secondTableName": "bookings",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "request_id"
+        ],
+        "firstTableName": "booking_requests",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "booking_request_id"
+        ],
+        "secondTableName": "bookings",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "show_id"
+        ],
+        "firstTableName": "shows",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "show_id"
+        ],
+        "secondTableName": "bookings",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "transaction_id"
+        ],
+        "firstTableName": "transactions",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "transaction_id"
+        ],
+        "secondTableName": "bookings",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "user_id"
+        ],
+        "firstTableName": "users",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "user_id"
+        ],
+        "secondTableName": "booking_requests",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "show_id"
+        ],
+        "firstTableName": "shows",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "show_id"
+        ],
+        "secondTableName": "booking_requests",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "show_id"
+        ],
+        "firstTableName": "shows",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "show_id"
+        ],
+        "secondTableName": "seat_holds",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "seat_id"
+        ],
+        "firstTableName": "seats",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "seat_id"
+        ],
+        "secondTableName": "seat_holds",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "booking_id"
+        ],
+        "firstTableName": "bookings",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "booking_id"
+        ],
+        "secondTableName": "booking_items",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "seat_id"
+        ],
+        "firstTableName": "seats",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "seat_id"
+        ],
+        "secondTableName": "booking_items",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "booking_id"
+        ],
+        "firstTableName": "bookings",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "booking_id"
+        ],
+        "secondTableName": "transactions",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "request_id"
+        ],
+        "firstTableName": "booking_requests",
+        "firstSchemaName": "public",
+        "firstRelation": "1",
+        "secondFieldNames": [
+          "booking_request_id"
+        ],
+        "secondTableName": "transactions",
+        "secondSchemaName": "public",
+        "secondRelation": "*",
+        "checkPoints": []
+      },
+      {
+        "firstFieldNames": [
+          "city"
+        ],
+        "firstTableName": "venues",
+        "firstSchemaName": "public",
+        "firstRelation": "0..*",
+        "secondFieldNames": [
+          "pincode"
+        ],
+        "secondTableName": "venues",
+        "secondSchemaName": "public",
+        "secondRelation": "0..*",
+        "checkPoints": []
+      }
+    ],
+    "elementPositions": [],
+    "groupCollapseStates": [],
+    "linkPaths": []
+  },
+  "views": {}
+}

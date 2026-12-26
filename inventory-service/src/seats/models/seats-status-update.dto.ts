@@ -14,7 +14,7 @@ export class SeatsStatusUpdateDto{
     userId: string
 
     @ApiProperty({
-        
+        required: false
     })
     newStatus: SeatStatusEnum
 

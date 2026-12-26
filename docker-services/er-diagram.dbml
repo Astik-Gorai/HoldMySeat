@@ -1,0 +1,107 @@
+// Sample DBML file for an ER diagram
+Table users {
+    user_id int [pk, increment]
+    email varchar(255) [not null, unique]
+    first_name varchar(255) [not null]
+    last_name varchar(255) [not null]
+    password varchar(255) [not null]
+    isPartner boolean [default: false]
+}
+Table user_sessions{
+    session_id int [pk, increment]
+    user_id int [ref: > users.user_id]
+    refresh_hash varchar(255) [not null]    
+}
+
+Table events {
+    event_id int [pk, increment]
+    name varchar(255) [not null]
+    description text
+    banner_url varchar(255)
+    actors array(varchar)
+    status varchar(255) [not null]
+    start_time datetime [not null]
+    end_time datetime [not null]
+    created_at datetime [default: `now()`]
+    updated_at datetime [default: `now()`]
+
+}
+Table venues{
+    venue_id int [pk, increment]
+    name varchar(255) [not null]
+    full_address varchar(255)
+    capacity int
+    city varchar(255)
+    district varchar(255)
+    state varchar(255)
+    pincode int 
+}
+Table shows{
+    show_id int [pk, increment]
+    event_id int [ref: > events.event_id]
+    status varchar(255)
+    start_time TIMESTAMP
+    end_time TIMESTAMP
+    venue_id int [ref: > venues.venue_id]
+
+}
+Table seats{
+    seat_id int [pk ]
+    venue_id int [ref: > venues.venue_id]
+    price int
+    row_level  int
+    x_pos int
+    seat_number int
+    seat_type varchar(255)
+    is_active boolean
+}
+
+
+
+// For Booking Management System
+Table bookings{
+    booking_id int [pk, increment]
+    user_id int [ref: > users.user_id]
+    booking_request_id int [ref: > booking_requests.request_id]
+    show_id int [ref: > shows.show_id]
+    booking_time datetime [default: `now()`]
+    status varchar(255)
+    transaction_id int [ref: > transactions.transaction_id]
+}
+Table booking_requests{
+    request_id int [pk, increment]
+    user_id int [ref: > users.user_id]
+    show_id int [ref: > shows.show_id]
+    requested_seats array(int)
+    status varchar(255)
+    request_time datetime [default: `now()`]
+}
+Table seat_holds{
+    show_id int [ref: > shows.show_id]
+    seat_id int [ref: > seats.seat_id]
+    booking_request_id int [ref: > booking_requests.request_id]
+    held_at datetime [default: `now()`]
+    hold_expiring_at datetime [default: `now() + interval '15 minutes'`]
+    status varchar(255)
+}
+Table booking_items{
+    booking_item_id int [pk, increment]
+    booking_id int [ref: > bookings.booking_id]
+    seat_id int [ref: > seats.seat_id]
+    price int
+}
+
+
+// For Payment and Transaction Management
+Table transactions{
+    transaction_id int [pk, increment]
+    booking_id int [ref: > bookings.booking_id]
+    booking_request_id int [ref: > booking_requests.request_id]
+    amount int
+    payment_method varchar(255)
+    payment_status varchar(255)
+    transaction_time datetime [default: `now()`]
+}
+
+
+Ref: venues.city ?<>? venues.pincode

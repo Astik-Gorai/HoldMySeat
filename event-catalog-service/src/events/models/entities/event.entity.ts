@@ -8,7 +8,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { EventStatus, EventType } from '../constants';
-import { EventShowEntity } from '../../../shows/models/event_show.entity';
+import { ShowEntity } from '../../../shows/models/shows.entity';
 
 @Entity('events')
 export class EventEntity {
@@ -19,11 +19,14 @@ export class EventEntity {
   @Column({
     type: 'enum',
     enum: EventType,
+    name: 'type',
   })
-  type: EventType;
+  event_type: EventType;
 
-  @Column()
-  name: string;
+  @Column({
+    name: 'name',
+  })
+  event_name: string;
 
   @Column({
     type: 'text',
@@ -37,10 +40,6 @@ export class EventEntity {
   })
   status: EventStatus;
 
-  // @Column({
-  //   array: true
-  // })
-  // location_cities: string[];
 
   @Column({
     default: ''
@@ -48,10 +47,20 @@ export class EventEntity {
   banner_url: string;
 
   // Reference by ID -> This will ask the auth-service msvc if this ID exist or not
+  // @Column({
+  //   type: 'uuid',
+  // })
+  // organizer_id: string;
+
   @Column({
-    type: 'uuid',
+    type: 'datetime'
   })
-  organizer_id: string;
+  start_time: Date;
+
+  @Column({
+    type: 'datetime'
+  })
+  end_time: Date;
 
   // Automatically set when the row is first inserted
   @CreateDateColumn({
@@ -65,8 +74,8 @@ export class EventEntity {
   })
   updatedAt: Date;
 
-  @OneToMany(() => EventShowEntity, (eventShow) => eventShow.event)
-  shows: EventShowEntity[];
+  @OneToMany(() => ShowEntity, (eventShow) => eventShow.event)
+  shows: ShowEntity[];
 }
 
 /*

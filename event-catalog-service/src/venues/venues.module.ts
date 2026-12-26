@@ -3,7 +3,7 @@ import { VenuesService } from './venues.service';
 import { VenuesController } from './venues.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { VenuesEntity } from './models/venues.entity';
-import { VenueSeatsEntity } from './models/venue-seats.entity';
+import { VenueSeatsEntity } from './models/venue_seats.entity';
 
 @Module({
   imports: [

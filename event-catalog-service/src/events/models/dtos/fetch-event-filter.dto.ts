@@ -24,18 +24,14 @@ export class FetchEventFilterDto{
     })
     event_status: EventStatus
 
-    @ApiProperty({
-        required: false
-    })
-    organizer_id: string
+    // @ApiProperty({
+    //     required: false
+    // })
+    // organizer_id: string
 
     @ApiProperty({
         required: false
     })
     sortByDate: boolean
 
-    @ApiProperty({
-        required: false
-    })
-    event_location: string
 }

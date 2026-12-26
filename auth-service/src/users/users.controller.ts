@@ -3,6 +3,7 @@ import { UsersService } from './users.service';
 import { UserRegisterDto } from './models/user-register.dto';
 import { UserLogsInDto } from './models/user-login.dto';
 import { AuthGuard } from '../auth/auth.guard';
+import { GenerateRefreshTokenDto } from './models/generate-refresh-token.dto';
 
 @Controller('users')
 export class UsersController {
@@ -30,6 +31,11 @@ export class UsersController {
     async signInUser(@Body() loginData: UserLogsInDto){
         console.log(loginData)
         return await this.userService.loginUser(loginData)
+    }
+
+    @Post('refresh-token')
+    async createRefreshToken(@Body() payload: GenerateRefreshTokenDto){
+        return await this.userService.createNewRefreshToken(payload.refresh_token)
     }
 
     @UseGuards(AuthGuard)

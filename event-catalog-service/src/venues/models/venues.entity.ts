@@ -1,12 +1,12 @@
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
-import { EventShowEntity } from "../../shows/models/event_show.entity";
-import { VenueSeatsEntity } from "./venue-seats.entity";
+import { ShowEntity } from "../../shows/models/shows.entity";
+import { VenueSeatsEntity } from "./venue_seats.entity";
 
 
 
 @Entity('venues')
 export class VenuesEntity{
-    @PrimaryGeneratedColumn('uuid')
+    @PrimaryGeneratedColumn()
     id: string
 
     @Column()
@@ -15,18 +15,29 @@ export class VenuesEntity{
     @Column()
     city: string
 
-    @Column('text')
-    address: string
+    @Column()
+    full_address: string
+
+    @Column({
+        name: 'pin_code'
+    })
+    pinCode:number
+
 
     @Column({
         default: 0
     })
     capacity:number
 
-    @Column({
-        name: 'pin_code'
-    })
-    pinCode:number
+
+
+
+    @Column()
+    district: string
+
+    @Column()
+    state: string
+    
 
     @CreateDateColumn({
         name: 'created_at'
@@ -36,6 +47,6 @@ export class VenuesEntity{
     @OneToMany(() => VenueSeatsEntity, (seat) => seat.venue)
     seats: VenueSeatsEntity[];
 
-    @OneToMany(()=>EventShowEntity,(eventShow)=>eventShow.venue)
-    shows: EventShowEntity[]
+    @OneToMany(()=>ShowEntity,(eventShow)=>eventShow.venue)
+    shows: ShowEntity[]
 }

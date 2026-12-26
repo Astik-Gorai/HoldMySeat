@@ -1,4 +1,4 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional} from "@nestjs/swagger";
 
 export class VenueSeatsDto{
 
@@ -6,22 +6,28 @@ export class VenueSeatsDto{
     seat_label: string
 
     @ApiProperty()
-    x_position: number
+    seatNumber: number
 
     @ApiProperty()
-    y_position: number
+    row_number: number
+
+    @ApiProperty()
+    x_position: number
+
+    @ApiPropertyOptional()
+    isActive: boolean
 }
 
 export class RegisterVenueDto{
 
     @ApiProperty()
-    venue_name: string
+    name: string
 
     @ApiProperty()
-    city_name: string
+    city: string
 
     @ApiProperty()
-    venue_address: string
+    full_address: string
 
     @ApiProperty({
         maxLength: 6,
@@ -31,6 +37,13 @@ export class RegisterVenueDto{
 
     @ApiProperty()
     capacity: number
+
+    @ApiProperty()
+    state: string
+
+    @ApiProperty()
+    district: string
+    
 
     @ApiProperty({ type: [VenueSeatsDto] })
     seats: VenueSeatsDto[]

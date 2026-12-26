@@ -1,6 +1,7 @@
-import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { ApiBody } from '@nestjs/swagger';
 import { VenuesService } from './venues.service';
-import { RegisterVenueDto } from './models/register-venue.dto';
+import { RegisterVenueDto, VenueSeatsDto } from './models/register-venue.dto';
 
 @Controller('venues')
 export class VenuesController {
@@ -25,5 +26,21 @@ export class VenuesController {
   @Get('all-venues')
   async getAllVenues(){
     return await this.venuesService.getAllVenues();
+  }
+
+  @Post('add-venue-seats/:id')
+  @ApiBody({ type: [VenueSeatsDto] })
+  async addSeatsToVenue(@Param('id') venue_id: string, @Body() seatsData: VenueSeatsDto[]){
+    return await this.venuesService.addSeatsToVenue(venue_id, seatsData);
+  }
+
+  @Patch('update-venue/:id')
+  async updateVenue(@Param('id') venue_id: string, @Body() venueData: RegisterVenueDto){
+    return await this.venuesService.updateVenue(venue_id, venueData);
+  }
+
+  @Patch('update-venue-seat/:id')
+  async editSeatVenue(@Param('id') seat_id: string, @Body() seatData: VenueSeatsDto){
+    return await this.venuesService.editSeatVenue(seat_id, seatData);
   }
 }

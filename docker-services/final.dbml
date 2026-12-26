@@ -1,0 +1,148 @@
+// ==========================================
+// Table Groups (Headers & Visual Boundaries)
+// ==========================================
+
+TableGroup auth_users {
+  users
+  user_sessions
+}
+
+TableGroup event_venue {
+  events
+  venues
+  shows
+  seats
+}
+
+TableGroup booking_system {
+  booking_requests
+  bookings
+  booking_items
+  seat_holds
+}
+
+TableGroup payments {
+  transactions
+}
+
+
+// ==========================================
+// User & Authentication Management (Blue)
+// ==========================================
+
+Table users [headercolor: #2980b9] {
+  user_id    int          [pk, increment]
+  email      varchar(255) [not null, unique]
+  first_name varchar(255) [not null]
+  last_name  varchar(255) [not null]
+  password   varchar(255) [not null]
+  is_partner boolean      [default: false]
+}
+
+Table user_sessions [headercolor: #2980b9] {
+  session_id   int          [pk, increment]
+  user_id      int          [not null, ref: > users.user_id]
+  refresh_hash varchar(255) [not null]
+}
+
+
+// ==========================================
+// Event, Venue & Seating Management (Green)
+// ==========================================
+
+Table events [headercolor: #27ae60] {
+  event_id    int          [pk, increment]
+  name        varchar(255) [not null]
+  description text
+  banner_url  varchar(255)
+  actors      varchar[]
+  start_time  datetime     [not null]
+  end_time    datetime     [not null]
+  created_at  datetime     [default: `now()`]
+  updated_at  datetime     [default: `now()`]
+}
+
+Table venues [headercolor: #27ae60] {
+  venue_id     int          [pk, increment]
+  name         varchar(255) [not null]
+  full_address varchar(255)
+  capacity     int
+  city         varchar(255)
+  district     varchar(255)
+  pincode      int
+}
+
+Table shows [headercolor: #27ae60] {
+  show_id   int          [pk, increment]
+  event_id  int          [not null, ref: > events.event_id]
+  venue_id  int          [not null, ref: > venues.venue_id]
+  show_time datetime     [not null]
+  status    varchar(255)
+}
+
+Table seats [headercolor: #27ae60] {
+  seat_id   int          [pk]
+  venue_id  int          [not null, ref: > venues.venue_id]
+  price     int
+  row_level int
+  y_pos     int
+  seat_type varchar(255)
+  is_active boolean      [default: true]
+}
+
+
+// ==========================================
+// Booking Management System (Orange)
+// ==========================================
+
+Table booking_requests [headercolor: #e67e22] {
+  request_id      int          [pk, increment]
+  user_id         int          [not null, ref: > users.user_id]
+  show_id         int          [not null, ref: > shows.show_id]
+  requested_seats int[]
+  status          varchar(255)
+  request_time    datetime     [default: `now()`]
+}
+
+Table bookings [headercolor: #e67e22] {
+  booking_id         int          [pk, increment]
+  user_id            int          [not null, ref: > users.user_id]
+  booking_request_id int          [ref: > booking_requests.request_id]
+  show_id            int          [not null, ref: > shows.show_id]
+  transaction_id     int          [ref: > transactions.transaction_id]
+  status             varchar(255)
+  booking_time       datetime     [default: `now()`]
+}
+
+Table booking_items [headercolor: #e67e22] {
+  booking_item_id int [pk, increment]
+  booking_id      int [not null, ref: > bookings.booking_id]
+  seat_id         int [not null, ref: > seats.seat_id]
+  price           int
+}
+
+Table seat_holds [headercolor: #e67e22] {
+  show_id   int          [not null, ref: > shows.show_id]
+  seat_id   int          [not null, ref: > seats.seat_id]
+  hold_time datetime     [default: `now()`]
+  status    varchar(255)
+
+  indexes {
+    (show_id, seat_id) [pk]
+  }
+}
+
+
+// ==========================================
+// Payment & Transaction Management (Purple)
+// ==========================================
+
+Table transactions [headercolor: #8e44ad] {
+  transaction_id     int          [pk, increment]
+  booking_id         int          [ref: > bookings.booking_id]
+  booking_request_id int          [ref: > booking_requests.request_id]
+  amount             int
+  payment_method     varchar(255)
+  payment_status     varchar(255)
+  transaction_time   datetime     [default: `now()`]
+}
