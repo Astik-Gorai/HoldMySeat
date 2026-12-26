@@ -1,24 +1,24 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { EventType } from "../../events/models/constants";
 
 
 export class ShowsFilterDto{
-    @ApiProperty({
+    @ApiPropertyOptional({
         required: false
     })
     status: string
 
-    @ApiProperty({
+    @ApiPropertyOptional({
         required: false
     })
     city: string
 
-    @ApiProperty({
+    @ApiPropertyOptional({
         required: false
     })
     event_type: EventType
 
-    @ApiProperty({
+    @ApiPropertyOptional({
         required: false
     })
     event_id: string

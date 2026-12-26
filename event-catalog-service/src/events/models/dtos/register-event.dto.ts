@@ -12,7 +12,16 @@ export class RegisterEventDto{
     @ApiProperty()
     description: string
 
+    // For MVP2
+    // @ApiProperty()
+    // organizer_id:string
+
     @ApiProperty()
-    organizer_id:string
+    banner_url: string
     
+    @ApiProperty()
+    start_time: Date
+
+    @ApiProperty()
+    end_time: Date
 }

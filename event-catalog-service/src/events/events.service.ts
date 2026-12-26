@@ -5,7 +5,7 @@ import { Repository } from 'typeorm';
 import { RegisterEventDto } from './models/dtos/register-event.dto';
 import { EventStatus, EventType } from './models/constants';
 import { FetchEventFilterDto } from './models/dtos/fetch-event-filter.dto';
-import { EventShowEntity } from '../shows/models/event_show.entity';
+import { ShowEntity } from '../shows/models/shows.entity';
 import { VenuesEntity } from '../venues/models/venues.entity';
 
 interface FilterObjInterface{
@@ -21,27 +21,20 @@ interface FilterObjInterface{
 export class EventsService {
     constructor(@InjectRepository(EventEntity) private readonly evenRepo: Repository<EventEntity>,
     @InjectRepository(VenuesEntity) private readonly venueRepo: Repository<VenuesEntity>,
-    @InjectRepository(EventShowEntity) private readonly showRepo: Repository<EventShowEntity>,
+    @InjectRepository(ShowEntity) private readonly showRepo: Repository<ShowEntity>,
 ){}
 
     async registerEvent(eventData: RegisterEventDto){
         try{
-            const event = await this.evenRepo.create({
-                name: eventData.event_name,
-                type: eventData.event_type,
-                description: eventData.description,
-                organizer_id: eventData.organizer_id
-            })
-
+            const event = await this.evenRepo.create(eventData);
             await this.evenRepo.save(event);
-
+            return {message: 'Event has been registered successfully', event_id: event.id}
         }catch(err){
             if(err instanceof HttpException)
                 return err;
             throw new Error(`Error while registering the event ${eventData.event_name}: ${err.message}`)
         }
     }
-
     async updateEventStatus(status: EventStatus, event_id: string){
         try{
             const event = await this.evenRepo.findOne({
@@ -53,7 +46,7 @@ export class EventsService {
                 throw NotFoundException;
             event.status = status;
             await this.evenRepo.save(event);
-        return {message: 'event status has been updated successfully'}
+        return {message: 'event status has been updated successfully to ${status}'}
         }catch(err){
             if(err instanceof HttpException)
                 return HttpException;
@@ -61,6 +54,10 @@ export class EventsService {
         }
     }
 
+
+
+
+    
     async getEvents(filterData:FetchEventFilterDto){
         console.log("Filter data received at the service: ", filterData)
 
@@ -101,12 +98,12 @@ export class EventsService {
             if(filterData?.id){
                 query.andWhere('events.id = :id', { id: filterData.id })
             }
-            if(filterData?.organizer_id){
-                query.andWhere('events.organizer_id = :organizer_id', { organizer_id: filterData.organizer_id })
-            }
-            if(filterData?.event_location){
-                query.andWhere('venues.city = :location', { location: filterData.event_location })
-            }
+            // if(filterData?.organizer_id){
+            //     query.andWhere('events.organizer_id = :organizer_id', { organizer_id: filterData.organizer_id })
+            // }
+            // if(filterData?.event_location){
+            //     query.andWhere('venues.city = :location', { location: filterData.event_location })
+            // }
             query.orderBy('events.createdAt', 'ASC')
 
 
@@ -127,6 +124,12 @@ export class EventsService {
             return this.handleErr(err, 'Error while fetching the events');
         }
     }
+
+
+
+
+
+
     private handleErr(err,custom_msg){
         if(err instanceof HttpException)
             return err;

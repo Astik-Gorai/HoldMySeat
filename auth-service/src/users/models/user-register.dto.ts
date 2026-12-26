@@ -1,16 +1,19 @@
 import { ApiProperty } from "@nestjs/swagger"
-import { IsEmail } from "class-validator"
+import { IsEmail, IsString } from "class-validator"
 
 
 
 export class UserRegisterDto{
     @ApiProperty()
+    @IsString()
     firstName: string
 
     @ApiProperty()
+    @IsString()
     lastName: string
 
     @ApiProperty()
+    @IsString()
     password: string
 
     @IsEmail()

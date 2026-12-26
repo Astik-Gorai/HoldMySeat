@@ -1,4 +1,4 @@
-import { Column, Entity, JoinColumn, ManyToOne, OneToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany, OneToOne, PrimaryGeneratedColumn } from "typeorm";
 import { EventEntity } from "../../events/models/entities/event.entity";
 import { VenuesEntity } from "../../venues/models/venues.entity";
 import { ShowStatus } from "../../events/models/constants";
@@ -6,7 +6,7 @@ import { ShowStatus } from "../../events/models/constants";
 
 
 @Entity('shows')
-export class EventShowEntity{
+export class ShowEntity{
     @PrimaryGeneratedColumn('uuid')
     id: string
 
@@ -17,17 +17,6 @@ export class EventShowEntity{
     @ManyToOne(()=>VenuesEntity, (venueEntity)=> venueEntity.shows)
     venue: VenuesEntity
 
-    @Column({
-        name: 'total_seats',
-        default: 0
-    })
-    totalSeats: number
-
-    @Column({
-        name: 'available_seats',
-        default: 0
-    })
-    availableSeats: number
 
     @Column({
         type: 'enum',
@@ -36,17 +25,6 @@ export class EventShowEntity{
     })
     status: ShowStatus
 
-    @Column({
-        name: 'special_notes',
-        nullable: true,
-        type: 'text'
-    })
-    specialNotes: string
-
-    @Column({
-        name: 'base_price'
-    })
-    basePrice: number
 
     @Column({
         name: 'start_time'

@@ -3,7 +3,7 @@ import { SeatStatusEnum } from "./seats-status.enum";
 
 
 @Entity('show-seats')
-export class ShowSeatsEntity {
+export class ShowVenueSeatsEntity {
     @PrimaryGeneratedColumn('uuid')
     id: string
 
@@ -30,7 +30,7 @@ export class ShowSeatsEntity {
     @Column({
         default: null,
         nullable: true,
-        type: 'date',
+        type: 'timestamp',
     })
     hold_until: Date
 }

@@ -12,21 +12,21 @@ import { JwtModule } from '@nestjs/jwt';
       isGlobal: true,
     }),
     TypeOrmModule.forRoot({
-      type: 'postgres',
+      type: 'mysql',
       url: process.env.DB_CONNECTION_STRING,
       autoLoadEntities: true,
 
       synchronize: true,
 
-      ssl: {
-        rejectUnauthorized: false,
-      },
+      // ssl: {
+      //   rejectUnauthorized: false,
+      // },
     }),
     UsersModule,
     JwtModule.register({
       secret: process.env.JWT_SECRET,
       global: true,
-      signOptions: { expiresIn: '60s' },
+      signOptions: { expiresIn: '300s' },
     })
   ],
   controllers: [AppController],

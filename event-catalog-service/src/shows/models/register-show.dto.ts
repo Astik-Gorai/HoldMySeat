@@ -12,22 +12,6 @@ export class RegisterShowDto{
     })
     venueId: string
 
-    @ApiProperty({
-        
-    })
-    basePrice: number
-
-    @ApiProperty({
-        
-    })
-    totalSeats : number
-
-    @ApiProperty({
-        
-        required: false,
-        default: ''
-    })
-    specialNotes: string
 
     @ApiProperty({
        

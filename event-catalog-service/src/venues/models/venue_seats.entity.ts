@@ -6,20 +6,25 @@ export class VenueSeatsEntity{
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @ManyToOne(() => VenuesEntity, (venue) => venue.seats)
-    @JoinColumn({ name: 'venue_id' })
-    venue: VenuesEntity;
-
-    // @Column({ name: 'venue_id', type: 'uuid' })
-    // venueId: string;
+    @Column({ name: 'seat_number' })
+    seatNumber: number;
 
     @Column({ name: 'seat_label' })
     seatLabel: string;
 
+    @Column({ name: 'row_number' })
+    row_number: number;
+
     @Column({ name: 'x_position' })
     xPosition: number;
 
-    @Column({ name: 'y_position' })
-    yPosition: number;
+    @Column({name: 'is_active', default: true})
+    isActive: boolean;
+
+
+
+    @ManyToOne(() => VenuesEntity, (venue) => venue.seats)
+    @JoinColumn({ name: 'venue_id' })
+    venue: VenuesEntity;
 
 }
