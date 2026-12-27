@@ -45,7 +45,7 @@ Table shows{
     venue_id int [ref: > venues.venue_id]
 
 }
-Table seats{
+Table venue_seats{
     seat_id int [pk ]
     venue_id int [ref: > venues.venue_id]
     price int
@@ -56,6 +56,18 @@ Table seats{
     is_active boolean
 }
 
+// For the Inventory Management System
+Table ShowSeats{
+    show_seat_id int [pk, increment]
+    show_id int [ref: > shows.show_id]
+    seat_id int [ref: > venue_seats.seat_id]
+    booking_request_id string
+    booking_id string
+    status varchar(255)
+    price int
+    held_at datetime [default: `now()`]
+    hold_expiring_at datetime [default: `now() + interval '15 minutes'`]
+}
 
 
 // For Booking Management System

@@ -21,16 +21,24 @@ export class SeatsController {
     return await this.seatsService.getShowHeatMap(showId);
   }
 
-  @MessagePattern('hold.seats')
+  // @MessagePattern('hold.seats')
+  @Post('hold-seats')
   async holdSeatStatus(@Body() seatHoldPayload : SeatsStatusUpdateDto){
     console.log("Inide the hold SeatStatus: ", seatHoldPayload)
     return await this.seatsService.holdSeatStatus(seatHoldPayload)
   }
 
-  @MessagePattern('cancel.seats')
+  @Post('confirm-seats')
+  async confirmSeatStatus(@Body() seatConfirmPayload : SeatsStatusUpdateDto){
+    console.log("Inide the confirm SeatStatus: ", seatConfirmPayload)
+    return await this.seatsService.confirmSeatStatus(seatConfirmPayload)
+  }
+
+  // @MessagePattern('cancel.seats')
+  @Post('cancel-seats')
   async cancelSeatStatus(@Body() seatCancelPayload: SeatsStatusUpdateDto){
     const userId = '11111111-1111-1111-1111-111111111111';
-    return await this.seatsService.cancelSeatStatus(userId,seatCancelPayload)
+    return await this.seatsService.cancelSeatStatus(seatCancelPayload)
   }
 
   // @MessagePattern('hold.seats')

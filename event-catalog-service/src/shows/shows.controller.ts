@@ -21,5 +21,10 @@ export class ShowsController {
   async getShowsForEvent(@Query() filterData: ShowsFilterDto){
     return await this.showsService.getShowsForEvent(filterData);
   }
+
+  @Get('expected-seats/:showId')
+  async getExpectedShowSeats(@Param('showId') showId: string){
+    return await this.showsService.getExpectedShowSeats(showId);
+  }
   
 }
