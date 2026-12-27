@@ -1,22 +1,17 @@
-import { ApiProperty } from "@nestjs/swagger";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 
 
-export class SeatEntityDto{
-    @ApiProperty({
-        required: true
-    })
-    venue_seat_id: string
+// export class SeatEntityDto{
+//     @ApiProperty({
+//         required: true
+//     })
+//     venue_seat_id: string
 
-    @ApiProperty({
-        required: false
-    })
-    hold_by: string
-
-    @ApiProperty({
-        required: false
-    })
-    hold_until: Date
-}
+//     @ApiProperty({
+//         required: false
+//     })
+//     hold_until: Date
+// }
 
 export class SeatInitDto{
     @ApiProperty({
@@ -24,12 +19,11 @@ export class SeatInitDto{
     })
     show_id: string
 
-    @ApiProperty({
-        required:true
+    @ApiPropertyOptional({
+        required: false,
+        default: 250
     })
-    venue_id:string
-    // @ApiProperty({
-    //     required: true
-    // })
-    // seats: SeatEntityDto[]
+    price: number
+   
+
 }

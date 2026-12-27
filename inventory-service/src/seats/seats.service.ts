@@ -2,136 +2,142 @@ import { HttpException, Injectable } from '@nestjs/common';
 import { SeatInitDto } from './models/seats.init.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Repository } from 'typeorm';
-import { ShowVenueSeatsEntity } from './models/show-seats.entity';
+import { ShowSeatsEntity } from './models/show-seats.entity';
 import { SeatsStatusUpdateDto } from './models/seats-status-update.dto';
 import { SeatStatusEnum } from './models/seats-status.enum';
+import { Cron, CronExpression } from '@nestjs/schedule';
+
 
 @Injectable()
 export class SeatsService {
-    constructor(
-        @InjectRepository(ShowVenueSeatsEntity) private readonly seatRepo: Repository<ShowVenueSeatsEntity>,
-        private readonly dataSoure: DataSource
-    ){}
+  constructor(
+    @InjectRepository(ShowSeatsEntity)
+    private readonly seatRepo: Repository<ShowSeatsEntity>,
+    private readonly dataSoure: DataSource,
+  ) {}
 
-    async initializeSeats(seatInitPayload: SeatInitDto) {
-        const seatsToCreate: ShowVenueSeatsEntity[] = [];
-        const seats = []
-
-        // We need to fetch seat details from the event-catalog-service
-        
-        seats.forEach(seat => {
-            const showSeat = this.seatRepo.create({
-                venue_seat_id: seat.venue_seat_id
-            });
-            
-            seatsToCreate.push(showSeat);
+  async initializeSeats(seatInitPayload: SeatInitDto) {
+    const showId = seatInitPayload.show_id;
+    const showSeats = await this.seatRepo.find({
+      where: {
+        showId: showId,
+      },
+    });
+    if (showSeats.length > 0) {
+      throw new HttpException('Seats already initialized for this show', 400);
+    }
+    const venueSeats = await this.getVenueSeatData(showId);
+    const queryRunner = this.dataSoure.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+    try {
+      for (const venueSeat of venueSeats) {
+        const seat = queryRunner.manager.create(ShowSeatsEntity, {
+          showId: showId,
+          seatNumber: venueSeat.seat_number,
+          venueSeatId: venueSeat.id,
+          status: SeatStatusEnum.AVAILABLE,
         });
-    
-        if (seatsToCreate.length === 0) return;
-        await this.dataSoure.transaction(async (txManager)=>{
-            const txSeatRepo = txManager.getRepository(ShowVenueSeatsEntity)
-            // Save with 'chunk' configuration to protect database memory boundaries
-            await txSeatRepo.save(seatsToCreate, { chunk: 500 });
-        })
-        
+        await queryRunner.manager.save(seat);
+      }
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
     }
+  }
+  private async getVenueSeatData(showId: string) {
+    const url = `http://localhost:3008/api/shows/expected-seats/${showId}`;
+    const response = await fetch(url);
+    const venueSeats = await response.json();
+    return venueSeats;
+  }
 
-    async cancelSeatStatus(userId: string,cancelSeatStatusPayload:SeatsStatusUpdateDto ){
-        cancelSeatStatusPayload.newStatus = SeatStatusEnum.AVAILABLE;
-        try{
-            await this.dataSoure.transaction(async (manager)=>{
-                const txSeatRepo = manager.getRepository(ShowVenueSeatsEntity);
-                const seats = await txSeatRepo.find({
-                    where:{
-                        id : In(cancelSeatStatusPayload.seatIds) 
-                    }  
-                })
-                seats.forEach(seat => {
-                    if(seat.status != SeatStatusEnum.HELD)
-                            throw new Error('Seats are not booked yet, you cant cancel them')
-                })
-                await txSeatRepo.update(
-                    {id: In(cancelSeatStatusPayload.seatIds)},
-                    {status: cancelSeatStatusPayload.newStatus,
-                        hold_by: null,
-                        hold_until: null
-                    }
-                )
+  async cancelSeatStatus(
+    cancelSeatStatusPayload: SeatsStatusUpdateDto,
+  ) {
+    cancelSeatStatusPayload.newStatus = SeatStatusEnum.AVAILABLE;
+    return await this.editStatusSeat(cancelSeatStatusPayload);
+  }
 
-            })
-            return {
-                success: true,
-              };
-        }catch(err){
-            throw new Error('Error while cancelling the seats '+err.message)
+  async getShowHeatMap(showId: string) {
+    const shows = await this.seatRepo.find({
+      where: { showId },
+    });
+    return shows;
+  }
+
+  async holdSeatStatus(editSeatPayload: SeatsStatusUpdateDto) {
+    editSeatPayload.newStatus = SeatStatusEnum.HELD;
+    return await this.editStatusSeat(editSeatPayload);
+  }
+  async confirmSeatStatus(editSeatPayload: SeatsStatusUpdateDto) {
+    editSeatPayload.newStatus = SeatStatusEnum.BOOKED;
+    return await this.editStatusSeat(editSeatPayload);
+  }
+
+  private async editStatusSeat(editSeatPayload: SeatsStatusUpdateDto) {
+    try {
+      const fiveMinutesFromNow = new Date(Date.now() + 5 * 60 * 1000);
+      await this.dataSoure.transaction(async (transectionManager) => {
+        const txSeatRepo = transectionManager.getRepository(ShowSeatsEntity);
+        await txSeatRepo.update(
+          { id: In(editSeatPayload.seatIds) },
+          {
+            status: editSeatPayload.newStatus,
+            bookingId: editSeatPayload.bookingId
+              ? editSeatPayload.bookingId
+              : null,
+            bookingRequestId: editSeatPayload.bookingRequestId
+              ? editSeatPayload.bookingRequestId
+              : null,
+            holdExpiringAt: editSeatPayload.newStatus === SeatStatusEnum.HELD
+              ? fiveMinutesFromNow
+              : null,
+            heldAt: editSeatPayload.newStatus === SeatStatusEnum.HELD
+              ? new Date()
+              : null,
+          },
+        );
+      });
+      return { message: 'Seat Status have been changed', HTTPStatus: 200 };
+    } catch (err) {
+      if (err instanceof HttpException) return err;
+      throw new Error('Error while holding seats ' + err.message);
+    }
+  }
+  @Cron(CronExpression.EVERY_MINUTE)
+    async releaseExpiredHolds() {
+        try {
+            const result = await this.seatRepo
+                .createQueryBuilder()
+                .update(ShowSeatsEntity)
+                .set({
+                    status: SeatStatusEnum.AVAILABLE,
+                    bookingRequestId: null,
+                    bookingId: null,
+                    heldAt: null,
+                    holdExpiringAt: null
+                })
+                .where('status = :status', {
+                    status: SeatStatusEnum.HELD
+                })
+                .andWhere('holdExpiringAt <= CURRENT_TIMESTAMP')
+                .execute();
+
+            if ((result.affected ?? 0) > 0) {
+                console.log(
+                    `Released ${result.affected} expired seats`
+                );
+            }
+            return { message: 'Expired holds released successfully', HTTPStatus: 200 };
+
+        } catch (error) {
+            console.error(
+                'Failed to release expired seat holds',
+                error.stack
+            );
         }
     }
-
-    async getShowHeatMap(showId:string){
-        const shows = await this.seatRepo.find({
-            where:{show_id: showId}
-        })
-        return shows
-    }
-
-    async holdSeatStatus(editSeatPayload: SeatsStatusUpdateDto){
-        editSeatPayload.newStatus = SeatStatusEnum.HELD;
-        try{
-            const fiveMinutesFromNow = new Date(Date.now() + 5 * 60 * 1000);
-            await this.dataSoure.transaction(async (manager)=>{
-                const txSeatRepo = manager.getRepository(ShowVenueSeatsEntity);
-                const seats = await txSeatRepo.find({
-                    where:{
-                        id : In(editSeatPayload.seatIds) 
-                    }  
-                })
-                seats.forEach(seat => {
-                    if(seat.status != SeatStatusEnum.AVAILABLE)
-                            throw new Error('Seats are not available')
-                })
-                await txSeatRepo.update(
-                    {id: In(editSeatPayload.seatIds)},
-                    {status: editSeatPayload.newStatus,
-                        hold_by: editSeatPayload.userId,
-                        hold_until: fiveMinutesFromNow
-                    }
-                )
-
-            })
-            return {
-                success: true,
-              };
-        }catch(err){
-            throw new Error('Error while holding the seats '+err.message)
-        }
-    }
-
-    async editStatusSeat(editSeatPayload: SeatsStatusUpdateDto){
-        try{
-            const fiveMinutesFromNow = new Date(Date.now() + 5 * 60 * 1000);
-            await this.dataSoure.transaction( async (transectionManager) =>{
-                const txSeatRepo = transectionManager.getRepository(ShowVenueSeatsEntity);
-                await txSeatRepo.update(
-                    {id: In(editSeatPayload.seatIds)},
-                    {status: editSeatPayload.newStatus,
-                        hold_by: editSeatPayload.userId,
-                        hold_until: fiveMinutesFromNow
-                    }
-                )
-
-            })
-            return {message: 'Seat Status have been changed'}
-        }catch(err){
-            if(err instanceof HttpException) return err;
-            throw new Error('Error while holding seats '+err.message);
-        }
-    }
-
-    
-
-
-
-
-
-
 }

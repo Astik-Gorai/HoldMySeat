@@ -9,14 +9,19 @@ export class SeatsStatusUpdateDto{
     showId: string
 
     @ApiProperty({
+        required: false
+    })
+    newStatus: SeatStatusEnum
+
+    @ApiProperty({
         required: true
     })
-    userId: string
+    bookingRequestId: string
 
     @ApiProperty({
         required: false
     })
-    newStatus: SeatStatusEnum
+    bookingId: string
 
     @ApiProperty({
         default: []

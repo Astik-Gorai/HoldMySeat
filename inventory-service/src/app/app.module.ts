@@ -9,7 +9,7 @@ import { ScheduleModule } from '@nestjs/schedule';
   imports: [
     ScheduleModule.forRoot(),
     TypeOrmModule.forRoot({
-      type: 'postgres',
+      type: 'mysql',
       url: process.env.DB_CONNECTION_STRING,
       autoLoadEntities: true,
 
